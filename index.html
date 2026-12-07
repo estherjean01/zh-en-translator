@@ -1,233 +1,236 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 智慧雙向翻譯工作站</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 智慧雙向翻譯工作站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* 參考 anthropics/skills 的 frontend-design：先定方向，再動手
+   VOICE  安靜、專注的工具，像口譯員桌上的雙語對照稿
+   IDEA   左右兩頁對開的雙語稿紙，中間一條裝訂線，語言標籤像書籤
+   COLOUR 由 theme-factory 主題決定：一個主色、一個輔色、紙張底色
+   TYPE   標題用思源宋體，內文用思源黑體
+   LAYOUT 桌機左右對開；手機改上下排列，翻譯按鈕固定在可見範圍 */
+:root{--bg:#eef4f8;--surface:#ffffff;--ink:#0f2a3d;--soft:#4f6576;--line:#d3e0ea;--accent:#1b5e8a;--accent2:#2a9d8f;--on-accent:#ffffff}
+:root[data-theme-name="sunset"]{--bg:#fff3ea;--surface:#fffaf6;--ink:#3a1f1a;--soft:#7a5548;--line:#f1d9c9;--accent:#c4512f;--accent2:#e9a03b;--on-accent:#ffffff}
+:root[data-theme-name="forest"]{--bg:#eff3ec;--surface:#fbfcf9;--ink:#1f2a1c;--soft:#566150;--line:#d7e0d0;--accent:#2d6a4f;--accent2:#8a5a2b;--on-accent:#ffffff}
+:root[data-theme-name="galaxy"]{--bg:#121228;--surface:#1c1c3a;--ink:#ecebff;--soft:#b3b0dc;--line:#33335c;--accent:#9d8cff;--accent2:#5ec8e5;--on-accent:#121228}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw)}
+</style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800 font-sans">
+<body>
 
-    <!-- 頂部導覽列 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-sm">
-                    <i class="fa-solid fa-language text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold text-slate-900">AI 智慧雙向翻譯工作站</h1>
-                    <p class="text-xs text-slate-500">支援中英互譯．語音朗讀．情境範例</p>
-                </div>
-            </div>
-            <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-100">
-                Vercel Cloud Edition
-            </span>
-        </div>
-    </header>
+<style>
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:16px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{position:relative;width:48px;height:44px;flex:none}
+.mark span{position:absolute;width:32px;height:28px;border-radius:9px;display:grid;place-items:center;font:900 16px "Noto Serif TC",serif}
+.mark span:first-child{left:0;top:0;background:var(--accent);color:var(--on-accent)}
+.mark span:last-child{right:0;bottom:0;background:var(--accent2);color:var(--on-accent);font-family:Georgia,serif}
+.brand h1{margin:0;font:900 24px/1.2 "Noto Serif TC",serif;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+<header><div class="wrap hd">
+<div class="brand"><div class="mark" aria-hidden="true"><span>文</span><span>A</span></div><div><h1>AI 智慧雙向翻譯工作站</h1><p>中・英・日互譯｜語音朗讀｜情境範例｜翻譯紀錄</p></div></div>
+<button class="ghost" id="themeBtn" type="button" aria-expanded="false" aria-controls="themePanel">主題配色</button>
+</div></header>
 
-    <!-- 主要內容區 -->
-    <main class="max-w-5xl mx-auto px-4 py-8">
-        
-        <!-- 語言切換控制列 -->
-        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center space-x-3 flex-1 justify-center sm:justify-start">
-                <select id="sourceLang" class="bg-slate-100 border-none text-slate-700 font-semibold rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-                    <option value="zh-TW">🇹🇼 繁體中文</option>
-                    <option value="en">🇺🇸 英文 (English)</option>
-                    <option value="ja">🇯🇵 日文 (日本語)</option>
-                </select>
+<style>
+#themePanel{background:var(--surface);border-bottom:1px solid var(--line)}
+#themePanel[hidden]{display:none}
+.tp{padding-block:20px}
+.tp h2{margin:0 0 4px;font-size:18px}
+.tp p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.th{text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.th[aria-pressed="true"]{border-color:var(--accent)}
+.th b{font-size:16px}
+.th small{color:var(--soft);font-size:13px}
+.sw{display:flex;gap:6px}
+.sw i{width:26px;height:26px;border-radius:8px;border:1px solid #0002}
+.tp-act{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.solid{min-height:44px;padding:0 22px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.solid:disabled{opacity:.6;cursor:wait}
+#themeMsg{font-size:14px;color:var(--soft)}
+</style>
+<section id="themePanel" hidden aria-label="主題配色"><div class="wrap tp">
+<h2>選擇主題配色</h2>
+<p>先點選預覽，確認後再按「套用」。配色參考 Anthropic 官方 theme-factory Skill 的預設主題。</p>
+<div class="themes" id="themes"></div>
+<div class="tp-act"><button class="solid" id="applyTheme" type="button">套用這個主題</button><button class="ghost" id="cancelTheme" type="button">取消</button><span id="themeMsg"></span></div>
+</div></section>
 
-                <button onclick="swapLanguages()" title="互換語言" class="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition">
-                    <i class="fa-solid fa-right-left"></i>
-                </button>
+<style>
+main.wrap{padding-block:28px 40px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.langs{display:flex;align-items:center;gap:8px;flex:1 1 360px}
+.langs select{flex:1;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.swap{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;font-weight:700}
+.swap:hover{border-color:var(--accent);color:var(--accent)}
+.go{flex:0 0 auto}
+.hint{font-size:13px;color:var(--soft)}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.pane{display:flex;flex-direction:column;min-height:300px}
+.pane+.pane{border-left:2px dashed var(--line)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.tab{font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--bg)}
+.pane.out .tab{background:var(--accent);color:var(--on-accent)}
+#status{font-size:13px;color:var(--soft)}
+textarea{flex:1;border:0;resize:none;padding:18px;background:transparent;font-size:18px;line-height:1.7;outline:none}
+#outputText{flex:1;padding:18px;font-size:18px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#outputText:empty::before{content:"翻譯結果會顯示在這裡";color:var(--soft)}
+.pf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.lnk{min-height:44px;padding:0 10px;border:0;background:transparent;font-size:14px;color:var(--soft);font-weight:700;border-radius:10px}
+.lnk:hover{color:var(--accent);background:var(--bg)}
+#charCount{font-size:13px;color:var(--soft)}
+@media (max-width:700px){.sheet{grid-template-columns:minmax(0,1fr)}.pane+.pane{border-left:0;border-top:2px dashed var(--line)}.pane{min-height:220px}.go{flex:1 1 100%}.go .solid{width:100%;justify-content:center}}
+</style>
+<main class="wrap">
+<div class="bar">
+<div class="langs">
+<label class="sr" for="sourceLang" style="position:absolute;left:-9999px">原文語言</label>
+<select id="sourceLang"><option value="zh-TW">繁體中文</option><option value="en">英文 English</option><option value="ja">日文 日本語</option></select>
+<button class="swap" type="button" id="swapBtn" title="互換語言" aria-label="互換語言">⇄</button>
+<label for="targetLang" style="position:absolute;left:-9999px">譯文語言</label>
+<select id="targetLang"><option value="en">英文 English</option><option value="zh-TW">繁體中文</option><option value="ja">日文 日本語</option></select>
+</div>
+<div class="go"><button class="solid" id="translateBtn" type="button">立即翻譯</button></div>
+<span class="hint">快捷鍵：Ctrl＋Enter 翻譯</span>
+</div>
 
-                <select id="targetLang" class="bg-slate-100 border-none text-slate-700 font-semibold rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-                    <option value="en">🇺🇸 英文 (English)</option>
-                    <option value="zh-TW">🇹🇼 繁體中文</option>
-                    <option value="ja">🇯🇵 日文 (日本語)</option>
-                </select>
-            </div>
+<div class="sheet">
+<div class="pane in">
+<div class="ph"><span class="tab">原文</span><button class="lnk" type="button" id="clearBtn">清空</button></div>
+<label for="inputText" style="position:absolute;left:-9999px">原文輸入</label>
+<textarea id="inputText" rows="7" placeholder="請在此輸入想要翻譯的文字…"></textarea>
+<div class="pf"><button class="lnk" type="button" id="speakIn">🔊 朗讀原文</button><span id="charCount">0 字元</span></div>
+</div>
+<div class="pane out">
+<div class="ph"><span class="tab">譯文</span><span id="status" role="status">準備就緒</span></div>
+<div id="outputText" aria-live="polite"></div>
+<div class="pf"><button class="lnk" type="button" id="speakOut">🔊 朗讀譯文</button><button class="lnk" type="button" id="copyBtn">複製結果</button></div>
+</div>
+</div>
+</main>
 
-            <button onclick="translateText()" id="translateBtn" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span>立即翻譯</span>
-            </button>
-        </div>
+<style>
+.sec{padding-bottom:36px}
+.sec h2{font:900 20px "Noto Serif TC",serif;margin:0 0 12px}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--accent)}
+.card b{font-size:14px;color:var(--accent)}
+.card span{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hist button{width:100%;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}
+.hist button:hover{border-color:var(--accent)}
+.hist em{font-style:normal;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+.hist span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist small{grid-column:2;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--soft);font-size:15px;margin:0}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+footer{border-top:1px solid var(--line);background:var(--surface);font-size:14px;color:var(--soft)}
+footer .wrap{padding-block:20px}
+footer a{color:var(--accent)}
+</style>
+<section class="wrap sec">
+<h2>快速套用範例</h2>
+<div class="ex" id="examples"></div>
+</section>
+<section class="wrap sec">
+<div class="hrow"><h2>最近的翻譯</h2><button class="lnk" type="button" id="clearHist">清除紀錄</button></div>
+<ul class="hist" id="history"></ul>
+<p class="empty" id="histEmpty">還沒有翻譯紀錄，翻譯完成後會出現在這裡，點一下就能再次使用。</p>
+</section>
+<footer><div class="wrap">
+翻譯引擎：MyMemory Translation API｜語音：Web Speech API<br>
+本作品參考 Anthropic 官方 Skill（<a href="https://github.com/anthropics/skills">github.com/anthropics/skills</a>，Apache-2.0）：frontend-design（介面設計原則）、theme-factory（主題配色流程）、webapp-testing（Playwright 自動化測試，見 tests/ 資料夾）。
+</div></footer>
 
-        <!-- 雙欄翻譯框 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- 左側：輸入區 -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden focus-within:border-indigo-400 transition">
-                <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">原文輸入</span>
-                    <button onclick="clearText()" class="text-xs text-slate-400 hover:text-red-500 transition">
-                        <i class="fa-solid fa-trash-can mr-1"></i>清空
-                    </button>
-                </div>
-                <textarea id="inputText" rows="7" oninput="updateCharCount()"
-                    class="w-full p-4 text-slate-800 resize-none outline-none text-base leading-relaxed"
-                    placeholder="請在此輸入想要翻譯的文字..."></textarea>
-                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs text-slate-400">
-                    <button onclick="speakText('input')" class="hover:text-indigo-600 transition flex items-center space-x-1">
-                        <i class="fa-solid fa-volume-high"></i>
-                        <span>朗讀原文</span>
-                    </button>
-                    <span id="charCount">0 字元</span>
-                </div>
-            </div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const THEMES=[
+ {id:'ocean',name:'Ocean Depths',zh:'深海藍｜專業沉穩',sw:['#0f2a3d','#1b5e8a','#2a9d8f','#eef4f8']},
+ {id:'sunset',name:'Sunset Boulevard',zh:'夕陽橘｜溫暖活潑',sw:['#3a1f1a','#c4512f','#e9a03b','#fff3ea']},
+ {id:'forest',name:'Forest Canopy',zh:'森林綠｜自然穩重',sw:['#1f2a1c','#2d6a4f','#8a5a2b','#eff3ec']},
+ {id:'galaxy',name:'Midnight Galaxy',zh:'午夜星空｜深色模式',sw:['#121228','#9d8cff','#5ec8e5','#1c1c3a']}];
+const EXAMPLES=[
+ {tag:'日常對話．中翻英',text:'今天天氣很好，我們一起去公園散步吧。',s:'zh-TW',t:'en'},
+ {tag:'商務書信．中翻英',text:'感謝您的來信，我們將於本週五前完成專案進度報告並回傳給您。',s:'zh-TW',t:'en'},
+ {tag:'科技文章．英翻中',text:'Artificial intelligence is transforming modern software development workflows.',s:'en',t:'zh-TW'},
+ {tag:'旅遊會話．中翻日',text:'請問車站怎麼走？',s:'zh-TW',t:'ja'}];
+const LANG={'zh-TW':'中','en':'英','ja':'日'};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-            <!-- 右側：輸出區 -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-                <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">翻譯結果</span>
-                    <span id="statusTag" class="text-xs text-slate-400">準備就緒</span>
-                </div>
-                <div id="outputText" class="w-full p-4 text-slate-800 flex-1 min-h-[184px] text-base leading-relaxed whitespace-pre-wrap select-all"></div>
-                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
-                    <button onclick="speakText('output')" class="hover:text-indigo-600 transition flex items-center space-x-1">
-                        <i class="fa-solid fa-volume-high"></i>
-                        <span>朗讀譯文</span>
-                    </button>
-                    <button onclick="copyResult()" id="copyBtn" class="hover:text-indigo-600 transition flex items-center space-x-1 font-medium">
-                        <i class="fa-regular fa-copy"></i>
-                        <span>複製結果</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+/* ---- theme-factory 流程：展示主題 → 使用者選擇 → 確認 → 套用 ---- */
+let applied=store.get('theme','ocean'),picked=applied;
+const setTheme=id=>{if(id==='ocean')document.documentElement.removeAttribute('data-theme-name');else document.documentElement.setAttribute('data-theme-name',id)};
+setTheme(applied);
+function renderThemes(){
+ const box=$('themes');box.innerHTML='';
+ THEMES.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='th';b.setAttribute('aria-pressed',String(t.id===picked));
+  const sw=document.createElement('div');sw.className='sw';t.sw.forEach(c=>{const i=document.createElement('i');i.style.background=c;sw.appendChild(i)});
+  const n=document.createElement('b');n.textContent=t.name;const z=document.createElement('small');z.textContent=t.zh;
+  b.append(sw,n,z);b.addEventListener('click',()=>{picked=t.id;setTheme(t.id);$('themeMsg').textContent='預覽中：'+t.name+'，確認後請按「套用」';renderThemes()});box.appendChild(b)});
+}
+$('themeBtn').addEventListener('click',()=>{const p=$('themePanel');const open=p.hidden;p.hidden=!open;$('themeBtn').setAttribute('aria-expanded',String(open));if(open){picked=applied;$('themeMsg').textContent='';renderThemes()}else setTheme(applied)});
+$('applyTheme').addEventListener('click',()=>{applied=picked;store.set('theme',applied);$('themeMsg').textContent='已套用：'+THEMES.find(t=>t.id===applied).name});
+$('cancelTheme').addEventListener('click',()=>{setTheme(applied);$('themePanel').hidden=true;$('themeBtn').setAttribute('aria-expanded','false')});
 
-        <!-- 情境快速範例區 -->
-        <div class="mt-8">
-            <h2 class="text-sm font-semibold text-slate-600 mb-3 flex items-center">
-                <i class="fa-solid fa-lightbulb text-amber-400 mr-2"></i>快速套用測試範例
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button onclick="useExample('今天天氣很好，我們一起去公園散步吧。', 'zh-TW', 'en')" 
-                    class="text-left p-3.5 bg-white hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-200 rounded-xl transition">
-                    <span class="text-xs font-semibold text-indigo-600 block mb-1">日常對話．中翻英</span>
-                    <p class="text-xs text-slate-600 truncate">今天天氣很好，我們一起去公園散步吧。</p>
-                </button>
-                <button onclick="useExample('感謝您的來信，我們將於本週五前完成專案進度報告並回傳給您。', 'zh-TW', 'en')" 
-                    class="text-left p-3.5 bg-white hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-200 rounded-xl transition">
-                    <span class="text-xs font-semibold text-emerald-600 block mb-1">商務書信．中翻英</span>
-                    <p class="text-xs text-slate-600 truncate">感謝您的來信，我們將於本週五前完成專案進度報告...</p>
-                </button>
-                <button onclick="useExample('Artificial intelligence is transforming modern software development workflows.', 'en', 'zh-TW')" 
-                    class="text-left p-3.5 bg-white hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-200 rounded-xl transition">
-                    <span class="text-xs font-semibold text-purple-600 block mb-1">科技文章．英翻中</span>
-                    <p class="text-xs text-slate-600 truncate">Artificial intelligence is transforming modern software...</p>
-                </button>
-            </div>
-        </div>
-    </main>
+/* ---- 翻譯 ---- */
+const input=$('inputText'),output=$('outputText'),status=$('status'),btn=$('translateBtn');
+const count=()=>{$('charCount').textContent=input.value.length+' 字元'};
+input.addEventListener('input',count);
+async function translateText(){
+ const text=input.value.trim(),s=$('sourceLang').value,t=$('targetLang').value;
+ if(!text){output.textContent='請先在左側輸入要翻譯的內容。';return}
+ if(s===t){output.textContent=text;return}
+ btn.disabled=true;btn.textContent='翻譯中…';status.textContent='正在連線翻譯引擎…';
+ try{
+  const res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${s}|${t}`);
+  const data=await res.json();
+  const out=data&&data.responseData&&data.responseData.translatedText;
+  if(out){output.textContent=out;status.textContent='翻譯完成';addHistory({s,t,text,out})}
+  else{output.textContent='翻譯服務暫時無回應，請稍後再試。';status.textContent='連線異常'}
+ }catch(e){output.textContent='發生網路錯誤，請檢查網路連線後重試。';status.textContent='錯誤'}
+ finally{btn.disabled=false;btn.textContent='立即翻譯'}
+}
+btn.addEventListener('click',translateText);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();translateText()}});
+$('swapBtn').addEventListener('click',()=>{const a=$('sourceLang'),b=$('targetLang');[a.value,b.value]=[b.value,a.value];if(output.textContent.trim()&&!output.textContent.startsWith('請先')){input.value=output.textContent;output.textContent='';count();translateText()}});
+$('clearBtn').addEventListener('click',()=>{input.value='';output.textContent='';count();input.focus()});
+$('copyBtn').addEventListener('click',async()=>{const t=output.textContent;if(!t)return;try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='已複製 ✓'}catch(e){$('copyBtn').textContent='請手動複製'}setTimeout(()=>$('copyBtn').textContent='複製結果',2000)});
+function speak(text,lang){if(!text.trim()||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;speechSynthesis.speak(u)}
+$('speakIn').addEventListener('click',()=>speak(input.value,$('sourceLang').value));
+$('speakOut').addEventListener('click',()=>speak(output.textContent,$('targetLang').value));
 
-    <script>
-        function updateCharCount() {
-            const text = document.getElementById('inputText').value;
-            document.getElementById('charCount').innerText = `${text.length} 字元`;
-        }
+/* ---- 範例 ---- */
+EXAMPLES.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='card';const t=document.createElement('b');t.textContent=x.tag;const p=document.createElement('span');p.textContent=x.text;b.append(t,p);
+ b.addEventListener('click',()=>{$('sourceLang').value=x.s;$('targetLang').value=x.t;input.value=x.text;count();translateText()});$('examples').appendChild(b)});
 
-        function clearText() {
-            document.getElementById('inputText').value = '';
-            document.getElementById('outputText').innerText = '';
-            updateCharCount();
-        }
-
-        function swapLanguages() {
-            const source = document.getElementById('sourceLang');
-            const target = document.getElementById('targetLang');
-            const temp = source.value;
-            source.value = target.value;
-            target.value = temp;
-
-            const input = document.getElementById('inputText');
-            const output = document.getElementById('outputText');
-            if (output.innerText.trim()) {
-                input.value = output.innerText;
-                output.innerText = '';
-                updateCharCount();
-                translateText();
-            }
-        }
-
-        function useExample(text, src, tgt) {
-            document.getElementById('sourceLang').value = src;
-            document.getElementById('targetLang').value = tgt;
-            document.getElementById('inputText').value = text;
-            updateCharCount();
-            translateText();
-        }
-
-        async function translateText() {
-            const text = document.getElementById('inputText').value.trim();
-            const source = document.getElementById('sourceLang').value;
-            const target = document.getElementById('targetLang').value;
-            const outputDiv = document.getElementById('outputText');
-            const statusTag = document.getElementById('statusTag');
-            const btn = document.getElementById('translateBtn');
-
-            if (!text) {
-                outputDiv.innerText = '請先在左側輸入要翻譯的內容。';
-                return;
-            }
-
-            if (source === target) {
-                outputDiv.innerText = text;
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>翻譯中...</span>';
-            statusTag.innerText = '正在連線翻譯引擎...';
-
-            try {
-                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`;
-                const response = await fetch(url);
-                const data = await response.json();
-
-                if (data && data.responseData && data.responseData.translatedText) {
-                    outputDiv.innerText = data.responseData.translatedText;
-                    statusTag.innerText = '翻譯完成';
-                } else {
-                    outputDiv.innerText = '翻譯服務暫時無回應，請稍後再試。';
-                    statusTag.innerText = '連線異常';
-                }
-            } catch (error) {
-                outputDiv.innerText = '發生網路錯誤，請檢查網路連線後重試。';
-                statusTag.innerText = '錯誤';
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>立即翻譯</span>';
-            }
-        }
-
-        function copyResult() {
-            const text = document.getElementById('outputText').innerText;
-            if (!text) return;
-            navigator.clipboard.writeText(text);
-            const btn = document.getElementById('copyBtn');
-            btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i><span class="text-emerald-600">已複製</span>';
-            setTimeout(() => {
-                btn.innerHTML = '<i class="fa-regular fa-copy"></i><span>複製結果</span>';
-            }, 2000);
-        }
-
-        function speakText(type) {
-            const text = type === 'input' 
-                ? document.getElementById('inputText').value 
-                : document.getElementById('outputText').innerText;
-            const lang = type === 'input' 
-                ? document.getElementById('sourceLang').value 
-                : document.getElementById('targetLang').value;
-
-            if (!text.trim()) return;
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = lang;
-            window.speechSynthesis.speak(utterance);
-        }
-    </script>
+/* ---- 翻譯紀錄（只存在自己的瀏覽器，最多 5 筆） ---- */
+let hist=store.get('history',[]);
+function renderHist(){const ul=$('history');ul.innerHTML='';$('histEmpty').hidden=hist.length>0;
+ hist.forEach(h=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';
+  const em=document.createElement('em');em.textContent=LANG[h.s]+'→'+LANG[h.t];const sp=document.createElement('span');sp.textContent=h.text;const sm=document.createElement('small');sm.textContent=h.out;
+  b.append(em,sp,sm);b.addEventListener('click',()=>{$('sourceLang').value=h.s;$('targetLang').value=h.t;input.value=h.text;output.textContent=h.out;count();status.textContent='從紀錄載入'});li.appendChild(b);ul.appendChild(li)})}
+function addHistory(h){hist=[h,...hist.filter(x=>!(x.text===h.text&&x.s===h.s&&x.t===h.t))].slice(0,5);store.set('history',hist);renderHist()}
+$('clearHist').addEventListener('click',()=>{hist=[];store.set('history',hist);renderHist()});
+renderHist();count();
+}
+</script>
 </body>
 </html>
